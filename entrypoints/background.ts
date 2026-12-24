@@ -8,6 +8,7 @@ import {
   toWatchItem,
 } from '@/lib/download-watch';
 import { getArchiveFolder, isSortingEnabled, SORT_ENABLED_KEY, syncActionBadge } from '@/lib/sorting-settings';
+import { resolveToolbarAction } from '@/lib/toolbar-action';
 
 type DownloadItem = Browser.downloads.DownloadItem;
 
@@ -204,7 +205,7 @@ async function scanDownloads(): Promise<void> {
 
 function registerActionOpensPanel(): void {
   if (import.meta.env.FIREFOX) {
-    browser.action.onClicked.addListener(() => {
+    resolveToolbarAction(browser).onClicked.addListener(() => {
       void browser.sidebarAction.open();
     });
     return;

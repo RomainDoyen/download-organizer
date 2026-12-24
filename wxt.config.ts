@@ -32,7 +32,7 @@ export default defineConfig({
     description: 'Classez automatiquement vos téléchargements par type de fichier.',
     permissions:
       browser === 'firefox'
-        ? ['downloads', 'storage', 'sidePanel', 'alarms']
+        ? ['downloads', 'storage', 'alarms']
         : ['downloads', 'downloads.open', 'downloads.shelf', 'storage', 'sidePanel', 'alarms'],
     host_permissions: ['<all_urls>'],
     icons: {

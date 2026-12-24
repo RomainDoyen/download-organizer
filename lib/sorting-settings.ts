@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { resolveToolbarAction } from '@/lib/toolbar-action';
 
 export const SORT_ENABLED_KEY = 'sortDownloadsEnabled' as const;
 export const ARCHIVE_FOLDER_KEY = 'archiveFolder' as const;
@@ -42,15 +43,16 @@ export async function setLazyPreviewEnabled(enabled: boolean): Promise<void> {
 }
 
 export function syncActionBadge(enabled: boolean): void {
+  const toolbarAction = resolveToolbarAction(browser);
   if (enabled) {
-    void browser.action.setBadgeText({ text: '' });
-    void browser.action.setTitle({
+    void toolbarAction.setBadgeText({ text: '' });
+    void toolbarAction.setTitle({
       title: 'Nido — classement automatique activé',
     });
   } else {
-    void browser.action.setBadgeText({ text: 'off' });
-    void browser.action.setBadgeBackgroundColor({ color: '#64748b' });
-    void browser.action.setTitle({
+    void toolbarAction.setBadgeText({ text: 'off' });
+    void toolbarAction.setBadgeBackgroundColor({ color: '#64748b' });
+    void toolbarAction.setTitle({
       title: 'Nido — classement désactivé (téléchargements normaux)',
     });
   }
