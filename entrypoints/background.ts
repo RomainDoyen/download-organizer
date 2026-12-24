@@ -202,6 +202,19 @@ async function scanDownloads(): Promise<void> {
   }
 }
 
+function registerActionOpensPanel(): void {
+  if (import.meta.env.FIREFOX) {
+    browser.action.onClicked.addListener(() => {
+      void browser.sidebarAction.open();
+    });
+    return;
+  }
+
+  void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((err) => {
+    console.error('[download-organizer] Impossible d’ouvrir le panneau au clic sur l’icône', err);
+  });
+}
+
 function registerDownloadWatch(): void {
   browser.downloads.onCreated.addListener(() => {
     void scanDownloads();
@@ -224,6 +237,7 @@ function registerDownloadWatch(): void {
 }
 
 export default defineBackground(() => {
+  registerActionOpensPanel();
   void refreshBadgeFromStorage();
   registerDownloadWatch();
 

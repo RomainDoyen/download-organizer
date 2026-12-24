@@ -57,6 +57,9 @@ import {
   setPreviewEnabled,
   isLazyPreviewEnabled,
   setLazyPreviewEnabled,
+  isSortingEnabled,
+  setSortingEnabled,
+  syncActionBadge,
 } from '@/lib/sorting-settings';
 
 type DownloadItem = Browser.downloads.DownloadItem;
@@ -95,6 +98,34 @@ const CATEGORY_ICONS: Record<FileCategory, string> = {
   archive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/></svg>`,
   other: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>`,
 };
+
+const SORT_ARROW_ICONS = {
+  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`,
+  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`,
+} as const;
+
+const SELECT_CHEVRON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+function sortArrowDir(value: string): 'up' | 'down' | null {
+  if (value === 'date-desc' || value === 'size-desc') return 'down';
+  if (value === 'date-asc' || value === 'size-asc') return 'up';
+  return null;
+}
+
+function fillSelectLabel(target: HTMLElement, text: string, value: string): void {
+  const label = document.createElement('span');
+  label.className = 'select-wrap__value-text';
+  label.textContent = text;
+  target.replaceChildren(label);
+
+  const dir = sortArrowDir(value);
+  if (!dir) return;
+
+  const icon = document.createElement('span');
+  icon.className = 'select-arrow';
+  icon.innerHTML = SORT_ARROW_ICONS[dir];
+  target.append(icon);
+}
 
 const ACTION_ICONS = {
   delete: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
@@ -145,11 +176,13 @@ const filterSelect = document.getElementById('filter-select') as HTMLSelectEleme
 const searchInput = document.getElementById('search-input') as HTMLInputElement;
 const refreshBtn = document.getElementById('refresh-btn')!;
 const settingsBtn = document.getElementById('settings-btn')!;
+const closePanelBtn = document.getElementById('close-panel-btn')!;
 const settingsDialog = document.getElementById('settings-dialog') as HTMLDialogElement;
 const archiveFolderInput = document.getElementById('archive-folder-input') as HTMLInputElement;
 const archivePreviewEl = document.getElementById('archive-preview')!;
 const previewEnabledInput = document.getElementById('preview-enabled') as HTMLInputElement;
 const lazyPreviewInput = document.getElementById('preview-lazy') as HTMLInputElement;
+const sortEnabledInput = document.getElementById('sort-enabled') as HTMLInputElement;
 const saveSettingsBtn = document.getElementById('save-settings')!;
 const folderBanner = document.getElementById('folder-banner')!;
 const folderBannerText = document.getElementById('folder-banner-text')!;
@@ -1327,6 +1360,12 @@ function enhanceSelect(select: HTMLSelectElement | null): void {
   valueEl.className = 'select-wrap__value';
   btn.append(valueEl);
 
+  const chevronEl = document.createElement('span');
+  chevronEl.className = 'select-chevron';
+  chevronEl.setAttribute('aria-hidden', 'true');
+  chevronEl.innerHTML = SELECT_CHEVRON_ICON;
+  btn.append(chevronEl);
+
   const menu = document.createElement('ul');
   menu.className = 'select-menu';
   menu.id = `${select.id}-menu`;
@@ -1335,6 +1374,8 @@ function enhanceSelect(select: HTMLSelectElement | null): void {
   menu.hidden = true;
   btn.setAttribute('aria-controls', menu.id);
 
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
   wrap.append(btn, menu);
 
   let activeIndex = select.selectedIndex;
@@ -1344,7 +1385,8 @@ function enhanceSelect(select: HTMLSelectElement | null): void {
   }
 
   function syncLabel(): void {
-    valueEl.textContent = select.options[select.selectedIndex]?.textContent ?? '';
+    const opt = select.options[select.selectedIndex];
+    fillSelectLabel(valueEl, opt?.textContent ?? '', opt?.value ?? '');
   }
 
   function syncOptions(): void {
@@ -1362,7 +1404,7 @@ function enhanceSelect(select: HTMLSelectElement | null): void {
         const li = document.createElement('li');
         li.setAttribute('role', 'option');
         li.dataset.value = opt.value;
-        li.textContent = opt.textContent ?? opt.value;
+        fillSelectLabel(li, opt.textContent ?? opt.value, opt.value);
         return li;
       }),
     );
@@ -1549,6 +1591,23 @@ function handleKeydown(e: KeyboardEvent): void {
   }
 }
 
+async function closeSidePanel(): Promise<void> {
+  try {
+    if (import.meta.env.FIREFOX) {
+      await browser.sidebarAction.close();
+      return;
+    }
+    const win = await browser.windows.getCurrent();
+    if (win.id != null) {
+      await browser.sidePanel.close({ windowId: win.id });
+      return;
+    }
+  } catch {
+    /* Chrome plus ancien, ou API indisponible : le panneau peut se fermer lui-même */
+  }
+  window.close();
+}
+
 async function loadSettings(): Promise<void> {
   archiveFolder = await getArchiveFolder();
   previewEnabled = await isPreviewEnabled();
@@ -1558,6 +1617,7 @@ async function loadSettings(): Promise<void> {
   archivePreviewEl.textContent = `Aperçu : Téléchargements/${archiveFolder}/`;
   previewEnabledInput.checked = previewEnabled;
   lazyPreviewInput.checked = lazyPreviewEnabled;
+  sortEnabledInput.checked = await isSortingEnabled();
 }
 
 async function saveSettings(): Promise<void> {
@@ -1702,7 +1762,19 @@ function setupEventListeners(): void {
     lastListSnapshot = null;
     void loadDownloads();
   });
-  settingsBtn.addEventListener('click', () => settingsDialog.showModal());
+  settingsBtn.addEventListener('click', () => {
+    settingsDialog.showModal();
+    void loadSettings();
+  });
+  closePanelBtn.addEventListener('click', () => {
+    void closeSidePanel();
+  });
+  sortEnabledInput.addEventListener('change', () => {
+    const enabled = sortEnabledInput.checked;
+    void setSortingEnabled(enabled).then(() => {
+      syncActionBadge(enabled);
+    });
+  });
   confirmDialog.addEventListener(
     'click',
     (e) => {

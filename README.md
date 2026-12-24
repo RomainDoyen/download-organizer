@@ -26,7 +26,7 @@
 
 → Ouvrez [`docs/index.html`](./docs/index.html) dans le navigateur ou servez le dossier [`docs/`](./docs/) avec n’importe quel serveur HTTP statique.
 
-**Logo** : placez votre `logo.png` (carré recommandé, ex. 128×128) dans [`public/logo.png`](./public/logo.png) pour l’extension (barre d’outils, popup, manifeste) et une copie dans [`docs/assets/logo.png`](./docs/assets/logo.png) pour le site de documentation.
+**Logo** : placez votre `logo.png` (carré recommandé, ex. 128×128) dans [`public/logo.png`](./public/logo.png) pour l’extension (barre d’outils, panneau, manifeste) et une copie dans [`docs/assets/logo.png`](./docs/assets/logo.png) pour le site de documentation.
 
 ## Prérequis
 

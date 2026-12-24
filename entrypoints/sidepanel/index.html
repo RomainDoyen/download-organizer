@@ -27,6 +27,12 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
           </button>
+          <button class="icon-btn" id="close-panel-btn" aria-label="Fermer le panneau" title="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -49,21 +55,19 @@
           <input type="search" id="search-input" placeholder="Rechercher un fichier…" aria-label="Rechercher un fichier" />
         </div>
         <div class="toolbar__group">
-          <label class="select-wrap">
-            <span class="sr-only">Trier par</span>
-            <select id="sort-select" aria-label="Trier par">
-              <option value="date-desc" selected>Date ↓ (récent d'abord)</option>
-              <option value="date-asc">Date ↑ (ancien d'abord)</option>
+          <div class="select-wrap">
+            <select id="sort-select" aria-label="Trier par" tabindex="-1" aria-hidden="true">
+              <option value="date-desc" selected>Date (récent d'abord)</option>
+              <option value="date-asc">Date (ancien d'abord)</option>
               <option value="name-asc">Nom A–Z</option>
               <option value="name-desc">Nom Z–A</option>
-              <option value="size-desc">Taille ↓</option>
-              <option value="size-asc">Taille ↑</option>
+              <option value="size-desc">Taille décroissante</option>
+              <option value="size-asc">Taille croissante</option>
               <option value="type">Type</option>
             </select>
-          </label>
-          <label class="select-wrap">
-            <span class="sr-only">Filtrer par type</span>
-            <select id="filter-select" aria-label="Filtrer par type">
+          </div>
+          <div class="select-wrap">
+            <select id="filter-select" aria-label="Filtrer par type" tabindex="-1" aria-hidden="true">
               <option value="all" selected>Tous les types</option>
               <option value="image">Images</option>
               <option value="video">Vidéos</option>
@@ -72,7 +76,7 @@
               <option value="archive">Archives</option>
               <option value="other">Autres</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -126,6 +130,17 @@
           </button>
         </header>
         <div class="settings-body">
+          <fieldset>
+            <legend>Classement automatique</legend>
+            <label class="toggle">
+              <input type="checkbox" id="sort-enabled" />
+              <span class="toggle__ui"><span class="toggle__knob"></span></span>
+              <span class="toggle__label">Ranger chaque téléchargement</span>
+            </label>
+            <p class="field-hint">
+              Chaque nouveau fichier est placé dans Images, Vidéos, Audios, Documents ou Autres.
+            </p>
+          </fieldset>
           <fieldset>
             <legend>Dossiers connectés</legend>
             <p class="field-hint" id="folder-access-status">
